@@ -22,6 +22,7 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
   --color-card: var(--card);
   --color-popover: var(--popover);
   --color-muted: var(--muted);
@@ -48,51 +49,58 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Neutral shell. Colour is only used for state. */
+/*
+ * From the starter: cream paper, brown ink, ochre and brick red. Blue is added for
+ * "waiting on client", which must not look like "due today". Small text
+ * uses slightly darker versions, because the originals are hard to read. The
+ * starter had no dark theme, so the dark one is built from the same hues.
+ */
 :root {
   color-scheme: light;
-  --background: #f6f6f6;
-  --foreground: #171717;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --muted: #ededed;
-  --muted-foreground: #5b5b5b;
-  --border: rgb(0 0 0 / 11%);
-  --input: rgb(0 0 0 / 20%);
-  --ring: #6b6b6b;
+  --background: #f4f1e6;
+  --sidebar: #ebe7d9;
+  --foreground: #23211c;
+  --card: #fcfaf4;
+  --popover: #fcfaf4;
+  --muted: #ebe7d9;
+  --muted-foreground: #57534a;
+  --border: #ddd8c8;
+  --input: #c2bba6;
+  --ring: #78725f;
 
-  --late: #bd2a20;
+  --late: #c0392b;
   --late-foreground: #ffffff;
-  --late-text: #a8231a;
-  --today-text: #854600;
-  --today-soft: #fdf0d9;
-  --client-text: #1c54ad;
-  --client-soft: #e6effc;
-  --done-text: #1d6b37;
-  --track: #c9c9c9;
+  --late-text: #a32e22;
+  --today-text: #88501a;
+  --today-soft: #f3e2c9;
+  --client-text: #35587a;
+  --client-soft: #e0e7ea;
+  --done-text: #4c683b;
+  --track: #d3ccb8;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #121212;
-  --popover: #1a1a1a;
-  --muted: #262626;
-  --muted-foreground: #a6a6a6;
-  --border: rgb(255 255 255 / 11%);
-  --input: rgb(255 255 255 / 18%);
-  --ring: #8f8f8f;
+  --background: #171511;
+  --sidebar: #1d1b16;
+  --foreground: #f4f1e6;
+  --card: #211f19;
+  --popover: #2a2720;
+  --muted: #322f27;
+  --muted-foreground: #b3ae9f;
+  --border: #38342b;
+  --input: #544e41;
+  --ring: #8f8a7d;
 
-  --late: #bf2e24;
+  --late: #c0392b;
   --late-foreground: #ffffff;
-  --late-text: #ff9a91;
-  --today-text: #fbcb62;
-  --today-soft: #33270c;
-  --client-text: #93c0ff;
-  --client-soft: #14263f;
-  --done-text: #86dfa5;
-  --track: #4d4d4d;
+  --late-text: #f2998d;
+  --today-text: #e9b374;
+  --today-soft: #3b2b17;
+  --client-text: #a6c3db;
+  --client-soft: #23313b;
+  --done-text: #a8c393;
+  --track: #5a5446;
 }
 
 @layer base {

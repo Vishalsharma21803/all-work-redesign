@@ -170,8 +170,8 @@ function NavItem({
           "relative flex h-11 items-center gap-3 rounded-lg px-3 text-left font-medium transition-colors lg:h-9",
           folded && "w-10 justify-center px-0",
           current
-            ? "bg-muted text-foreground"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "bg-card text-foreground shadow-xs dark:bg-muted"
+            : "text-muted-foreground hover:bg-background hover:text-foreground"
         )}
       >
         <span
@@ -180,7 +180,7 @@ function NavItem({
         >
           {icon}
           {folded && late && count > 0 && (
-            <i className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-late ring-2 ring-card" />
+            <i className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-late ring-2 ring-sidebar" />
           )}
         </span>
         <span className={cn("min-w-0 flex-1 truncate", folded && "sr-only")}>

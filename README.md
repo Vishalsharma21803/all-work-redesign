@@ -43,4 +43,4 @@ npm test               # grouping and filter rules
 npm run test:browser   # laptop and phone, both themes, accessibility (needs Chrome)
 ```
 
-Built with React, Vite and Tailwind. The rules are in `src/lib/work.ts`, the filters in `src/lib/filters.ts`. The visual base is [fluid-dashboards](https://github.com/mohiwalla/fluid-dashboards), used with permission, with a light theme added.
+Built with React, Vite and Tailwind. The rules are in `src/lib/work.ts`, the filters in `src/lib/filters.ts`. The visual base is [fluid-dashboards](https://github.com/mohiwalla/fluid-dashboards), used with permission. The colours come from the starter, plus a blue for "waiting on client" and a matching dark theme.

@@ -52,7 +52,7 @@ export function Shell({
         <aside
           id="sidebar"
           className={cn(
-            "sticky top-0 flex h-svh shrink-0 flex-col overflow-x-clip overflow-y-auto border-r bg-card transition-[width] duration-200 ease-out",
+            "sticky top-0 flex h-svh shrink-0 flex-col overflow-x-clip overflow-y-auto border-r bg-sidebar transition-[width] duration-200 ease-out",
             open ? "w-68" : "w-16"
           )}
         >
@@ -64,7 +64,7 @@ export function Shell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card px-2 lg:gap-3 lg:px-4">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-2 lg:gap-3 lg:px-4">
           {wide ? (
             <Button
               variant="ghost"
@@ -118,7 +118,7 @@ export function Shell({
           {children}
         </main>
 
-        <footer className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t bg-card px-4 py-3 text-xs text-muted-foreground lg:sticky lg:bottom-0 lg:z-20 lg:px-6 lg:py-1">
+        <footer className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t bg-background px-4 py-3 text-xs text-muted-foreground lg:sticky lg:bottom-0 lg:z-20 lg:px-6 lg:py-1">
           {footer}
         </footer>
       </div>
@@ -129,7 +129,7 @@ export function Shell({
 const NavLoading = () => (
   <div aria-hidden className="grid gap-2">
     {Array.from({ length: 9 }, (_, i) => (
-      <div key={i} className="h-8 animate-pulse rounded-lg bg-muted" />
+      <div key={i} className="h-8 animate-pulse rounded-lg bg-background" />
     ))}
   </div>
 )
@@ -168,7 +168,7 @@ function NavDrawer({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r bg-card transition-transform duration-200 ease-out data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
+        <Dialog.Popup className="fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r bg-sidebar transition-transform duration-200 ease-out data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
           <div className="flex h-14 shrink-0 items-center justify-between border-b pr-2 pl-4">
             <Dialog.Title className="text-base font-semibold">
               Workspace
