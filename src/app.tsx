@@ -1,26 +1,59 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnswerCards } from "./components/answer-cards"
 import { ClientNav } from "./components/client-nav"
+import { AMOUNTS, DataSwitch } from "./components/data-switch"
 import { FilterBar } from "./components/filter-bar"
 import { JobSection } from "./components/job-section"
 import { Shell } from "./components/shell"
-import { Button } from "./components/ui/button"
+import { LoadFailed, Loading, NoMatch, NoWork } from "./components/states"
 import { matchesFilters, matchesView, NO_FILTERS, useUrl } from "./lib/filters"
 import { loadWork, type WorkData } from "./lib/load"
-import { groupWork } from "./lib/work"
+import { groupWork, multiply } from "./lib/work"
 
 export function App() {
-  const [data, setData] = useState<WorkData>()
+  const [data, setData] = useState<WorkData | "failed">()
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
-    loadWork().then(setData)
-  }, [])
-  if (!data) return null
-  return <AllWork data={data} />
+    let ignore = false
+    loadWork().then(
+      (loaded) => ignore || setData(loaded),
+      () => ignore || setData("failed")
+    )
+    return () => {
+      ignore = true
+    }
+  }, [attempt])
+
+  if (data && data !== "failed") return <AllWork data={data} />
+  return (
+    <Shell>
+      {data === "failed" ? (
+        <LoadFailed
+          onRetry={() => {
+            setData(undefined)
+            setAttempt(attempt + 1)
+          }}
+        />
+      ) : (
+        <Loading />
+      )}
+    </Shell>
+  )
 }
 
-function AllWork({ data }: { data: WorkData }) {
+function AllWork({ data: loaded }: { data: WorkData }) {
+  const { search, filters, set } = useUrl()
+  const requested = new URLSearchParams(search).get("data")
+  const amount = AMOUNTS.find((a) => a === requested) ?? "normal"
+
+  const data = useMemo(() => {
+    if (amount === "empty") return { ...loaded, items: [] }
+    if (amount === "5x") return { ...loaded, items: multiply(loaded.items, 5) }
+    return loaded
+  }, [loaded, amount])
   const { items, today } = data
-  const { filters, set } = useUrl()
+
   const people = useMemo(
     () => new Map(data.people.map((p) => [p.initials, p])),
     [data]
@@ -29,18 +62,41 @@ function AllWork({ data }: { data: WorkData }) {
     () => items.filter((item) => matchesFilters(item, filters)),
     [items, filters]
   )
-  const shown = matching.filter((item) =>
-    matchesView(item, today, filters.view)
+  const groups = useMemo(
+    () =>
+      groupWork(
+        matching.filter((item) => matchesView(item, today, filters.view)),
+        today,
+        filters.view
+      ),
+    [matching, today, filters.view]
   )
+  const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
   const filtering = Object.keys(filters).length > 0
+
+  const controls = (
+    <DataSwitch
+      value={amount}
+      onChange={(next) => set({ data: next === "normal" ? undefined : next })}
+    />
+  )
+
+  if (items.length === 0) {
+    return (
+      <Shell subtitle="0 jobs" controls={controls}>
+        <NoWork />
+      </Shell>
+    )
+  }
 
   return (
     <Shell
       subtitle={
         filtering
-          ? `${shown.length} of ${items.length} jobs`
+          ? `${shown} of ${items.length} jobs`
           : `${items.length} jobs across ${data.clients.length} clients`
       }
+      controls={controls}
       sidebar={<ClientNav data={data} filters={filters} set={set} />}
     >
       <div className="grid gap-4">
@@ -52,17 +108,8 @@ function AllWork({ data }: { data: WorkData }) {
           set={set}
         />
         <FilterBar data={data} filters={filters} set={set} />
-        {shown.length === 0 && (
-          <div className="grid justify-items-center gap-4 rounded-xl border bg-card px-4 py-16 text-center">
-            <p className="text-base font-semibold">
-              No jobs match these filters
-            </p>
-            <Button variant="outline" onClick={() => set(NO_FILTERS)}>
-              Clear all filters
-            </Button>
-          </div>
-        )}
-        {groupWork(shown, today, filters.view).map((group) => (
+        {shown === 0 && <NoMatch onClear={() => set(NO_FILTERS)} />}
+        {groups.map((group) => (
           <JobSection
             key={group.id}
             group={group}

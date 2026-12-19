@@ -100,14 +100,21 @@ export function AnswerCards({
       <Card {...card("stuck")} count={stuck.length} label="stuck">
         {stuck.length > 0 ? (
           <>
-            <p className="flex items-center gap-1.5 text-client-text">
-              <MessageSquareMoreIcon className="size-4 shrink-0" aria-hidden />
-              {waiting} waiting on client
-            </p>
-            <p className="flex items-center gap-1.5">
-              <OctagonXIcon className="size-4 shrink-0" aria-hidden />
-              {stuck.length - waiting} blocked
-            </p>
+            {waiting > 0 && (
+              <p className="flex items-center gap-1.5 text-client-text">
+                <MessageSquareMoreIcon
+                  className="size-4 shrink-0"
+                  aria-hidden
+                />
+                {waiting} waiting on client
+              </p>
+            )}
+            {stuck.length > waiting && (
+              <p className="flex items-center gap-1.5">
+                <OctagonXIcon className="size-4 shrink-0" aria-hidden />
+                {stuck.length - waiting} blocked
+              </p>
+            )}
             {stuckAndLate > 0 && (
               <p className="text-xs text-muted-foreground">
                 {stuckAndLate} of these {stuckAndLate === 1 ? "is" : "are"} late
