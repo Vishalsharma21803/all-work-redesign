@@ -135,3 +135,16 @@ export function countBy(values: string[]): [string, number][] {
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
   return [...counts].sort((a, b) => b[1] - a[1])
 }
+
+/**
+ * Repeats the real jobs to test a very busy day. The first 50 stay as they
+ * are; copies get the next free IDs, so every job can still be told apart.
+ */
+export function multiply(items: Item[], times: number): Item[] {
+  const number = (id: string) => Number(id.replace(/\D/g, ""))
+  let next = Math.max(...items.map((item) => number(item.id))) + 1
+  const copies = Array.from({ length: times - 1 }, () =>
+    items.map((item) => ({ ...item, id: `WRD-${next++}` }))
+  )
+  return [...items, ...copies.flat()]
+}

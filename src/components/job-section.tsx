@@ -3,6 +3,10 @@ import { ChevronDownIcon } from "lucide-react"
 import { cn } from "cn"
 import type { Group, Person } from "@/lib/work"
 import { JobRow } from "./job-row"
+import { Button } from "./ui/button"
+
+/** Above the busiest section on a normal day, so only overload is cut short. */
+const LIMIT = 10
 
 export function JobSection({
   group,
@@ -18,7 +22,10 @@ export function JobSection({
 }) {
   const [choice, setChoice] = useState<boolean>()
   const open = choice ?? (openAll || !group.startsClosed)
+  const [showAll, setShowAll] = useState(false)
   const listId = useId()
+  const total = group.items.length
+  const visible = showAll ? group.items : group.items.slice(0, LIMIT)
   return (
     <section className="overflow-clip rounded-xl border bg-card">
       <h2 className="sticky top-0 z-10 bg-card">
@@ -47,10 +54,22 @@ export function JobSection({
       </h2>
       <div id={listId} hidden={!open}>
         <ul>
-          {group.items.map((item) => (
+          {visible.map((item) => (
             <JobRow key={item.id} item={item} today={today} people={people} />
           ))}
         </ul>
+        {total > LIMIT && (
+          <div className="border-t p-2">
+            <Button
+              variant="ghost"
+              className="w-full"
+              aria-expanded={showAll}
+              onClick={() => setShowAll(!showAll)}
+            >
+              {showAll ? "Show fewer" : `Show all ${total}`}
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   )

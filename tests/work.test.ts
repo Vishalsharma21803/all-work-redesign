@@ -1,7 +1,13 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import { formatDue, groupWork, sectionOf, type Item } from "../src/lib/work.ts"
+import {
+  formatDue,
+  groupWork,
+  multiply,
+  sectionOf,
+  type Item,
+} from "../src/lib/work.ts"
 
 const { today, items } = JSON.parse(
   readFileSync(new URL("../data/work-items.json", import.meta.url), "utf8")
@@ -80,5 +86,15 @@ test("due dates read as words", () => {
   assert.equal(
     formatDue(job({ status: "todo", due: "2026-11-21" }), today),
     "Sat 21 Nov"
+  )
+})
+
+test("5x keeps every job unique and every section five times as big", () => {
+  const many = multiply(items, 5)
+  assert.equal(many.length, 250)
+  assert.equal(new Set(many.map((i) => i.id)).size, 250)
+  assert.deepEqual(
+    groupWork(many, today).map((g) => g.items.length),
+    [50, 25, 35, 50, 45, 45]
   )
 })
