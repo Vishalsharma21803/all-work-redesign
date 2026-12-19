@@ -8,12 +8,16 @@ export function JobSection({
   group,
   today,
   people,
+  openAll,
 }: {
   group: Group
   today: string
   people: Map<string, Person>
+  /** While filtering, no match should hide inside a closed section. */
+  openAll: boolean
 }) {
-  const [open, setOpen] = useState(!group.startsClosed)
+  const [choice, setChoice] = useState<boolean>()
+  const open = choice ?? (openAll || !group.startsClosed)
   const listId = useId()
   return (
     <section className="overflow-clip rounded-xl border bg-card">
@@ -22,7 +26,7 @@ export function JobSection({
           type="button"
           aria-expanded={open}
           aria-controls={listId}
-          onClick={() => setOpen(!open)}
+          onClick={() => setChoice(!open)}
           className="flex h-12 w-full items-center gap-2 px-4 text-left -outline-offset-2 transition-colors hover:bg-muted/60"
         >
           <span className="text-base font-semibold">{group.title}</span>

@@ -103,11 +103,28 @@ const SECTIONS: Omit<Group & { id: SectionId }, "items">[] = [
   { id: "done", title: "Done", startsClosed: true },
 ]
 
+/** Stuck work is split by who has to move next. */
+const STUCK_SECTIONS = [
+  { id: "client_review", title: STATUS_LABEL.client_review },
+  { id: "blocked", title: STATUS_LABEL.blocked },
+]
+
 /** Every job once, in the order a person should look at them. */
-export function groupWork(items: Item[], today: string): Group[] {
+export function groupWork(
+  items: Item[],
+  today: string,
+  view?: string
+): Group[] {
   const sorted = items.toSorted(byUrgency)
-  return SECTIONS.map((section) => ({
-    ...section,
-    items: sorted.filter((item) => sectionOf(item, today) === section.id),
-  })).filter((group) => group.items.length > 0)
+  const groups: Group[] =
+    view === "stuck"
+      ? STUCK_SECTIONS.map((section) => ({
+          ...section,
+          items: sorted.filter((item) => item.status === section.id),
+        }))
+      : SECTIONS.map((section) => ({
+          ...section,
+          items: sorted.filter((item) => sectionOf(item, today) === section.id),
+        }))
+  return groups.filter((group) => group.items.length > 0)
 }
