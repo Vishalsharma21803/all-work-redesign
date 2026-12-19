@@ -34,7 +34,9 @@ export function SideNav({
   onPick?: () => void
 }) {
   const { items, today, clients } = data
-  const matching = items.filter((item) => matchesFilters(item, filters))
+  const matching = items.filter((item) =>
+    matchesFilters(item, { ...filters, due: undefined })
+  )
   const views = [
     {
       view: "late",
@@ -62,7 +64,7 @@ export function SideNav({
 
   return (
     <Tooltip.Provider delay={200}>
-      <nav aria-label="Work" className="grid gap-6">
+      <nav aria-label="Work" className="flex flex-col gap-6">
         <NavGroup title="Work" folded={folded}>
           <NavItem
             name="All work"
@@ -78,7 +80,7 @@ export function SideNav({
               {...row}
               current={filters.view === view}
               folded={folded}
-              onClick={() => go({ view })}
+              onClick={() => go({ view, due: undefined })}
             />
           ))}
         </NavGroup>
@@ -124,7 +126,7 @@ function NavGroup({
   children: ReactNode
 }) {
   return (
-    <section className="grid gap-1">
+    <section className="flex flex-col gap-1">
       <h2
         className={cn(
           "px-3 pb-1 text-xs font-medium text-muted-foreground",
@@ -168,16 +170,13 @@ function NavItem({
           "relative flex h-11 items-center gap-3 rounded-lg px-3 text-left font-medium transition-colors lg:h-9",
           folded && "w-10 justify-center px-0",
           current
-            ? "bg-foreground text-background"
+            ? "bg-muted text-foreground"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         <span
           aria-hidden
-          className={cn(
-            "relative grid size-6 shrink-0 place-items-center [&>svg]:size-4.5",
-            current && "[&>span]:text-foreground"
-          )}
+          className="relative grid size-6 shrink-0 place-items-center [&>svg]:size-4.5"
         >
           {icon}
           {folded && late && count > 0 && (
@@ -191,7 +190,7 @@ function NavItem({
           <span
             className={cn(
               "text-xs tabular-nums",
-              late && !current && "text-late-text",
+              late && "text-late-text",
               folded && "sr-only"
             )}
           >

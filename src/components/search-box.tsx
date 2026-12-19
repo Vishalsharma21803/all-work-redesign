@@ -24,7 +24,7 @@ export function SearchBox({
         ref={ref}
         type="search"
         aria-label="Search jobs"
-        placeholder="Search jobs, clients or IDs"
+        placeholder="Search jobs"
         value={value}
         onChange={(e) => set({ q: e.target.value }, true)}
         className="px-9 [&::-webkit-search-cancel-button]:hidden"

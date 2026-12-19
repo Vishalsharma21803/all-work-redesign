@@ -75,11 +75,15 @@ export function Loading() {
     <div className="grid gap-4" role="status">
       <span className="sr-only">Loading jobs</span>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-4">
-        <div className={cn(block, "col-span-2 h-53 lg:col-span-1 lg:h-39")} />
+        <div className={cn(block, "col-span-2 h-42 lg:col-span-1 lg:h-39")} />
         <div className={cn(block, "h-36 lg:h-39")} />
         <div className={cn(block, "h-36 lg:h-39")} />
       </div>
-      <div className={cn(block, "h-11 lg:h-9")} />
+      <div className="hidden grid-cols-[2fr_3fr] gap-4 lg:grid">
+        <div className={cn(block, "h-42")} />
+        <div className={cn(block, "h-42")} />
+      </div>
+      <div className={cn(block, "h-11 lg:hidden")} />
       <div className={cn(block, "h-96")} />
     </div>
   )

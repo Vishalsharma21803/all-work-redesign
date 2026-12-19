@@ -51,6 +51,25 @@ export const isDueToday = (item: Item, today: string) =>
 export const isStuck = (item: Item) =>
   item.status === "blocked" || item.status === "client_review"
 
+/** How an open job is doing. Late wins over stuck, as in the sections. */
+export type Load = "late" | "stuck" | "moving"
+export function byLoad(items: Item[], today: string): Record<Load, number> {
+  const counts = { late: 0, stuck: 0, moving: 0 }
+  for (const item of items) {
+    if (!isOpen(item)) continue
+    if (isLate(item, today)) counts.late++
+    else if (isStuck(item)) counts.stuck++
+    else counts.moving++
+  }
+  return counts
+}
+
+/** Today and the days after it, as YYYY-MM-DD. */
+export const nextDays = (today: string, count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    new Date(toTime(today) + i * DAY).toISOString().slice(0, 10)
+  )
+
 /** The one section a job belongs to. The first rule that fits wins. */
 export function sectionOf(item: Item, today: string): SectionId {
   if (!isOpen(item)) return "done"

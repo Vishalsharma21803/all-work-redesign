@@ -11,6 +11,7 @@ import type { WorkData } from "@/lib/load"
 import { focusContent } from "@/lib/focus"
 import { useWide } from "@/lib/use-wide"
 import {
+  formatDate,
   PRIORITY_LABEL,
   STATUS_LABEL,
   type Priority,
@@ -25,23 +26,26 @@ const toOptions = (labels: Record<string, string>): SelectOption[] =>
 
 type Props = { data: WorkData; filters: Filters; set: SetParams }
 
+/** Search and filters on a phone, then what is picked. On a laptop the selects
+ * sit beside the page title and search is in the header. */
 export function FilterBar({ data, filters, set }: Props) {
   const wide = useWide()
   const active = chips(data, filters)
-  const inSheet = active.filter((c) => c.key !== "q" && c.key !== "view").length
+  const inSheet = active.filter(
+    (c) => !["q", "view", "due"].includes(c.key)
+  ).length
 
+  if (wide && active.length === 0) return null
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap gap-2">
-        {!wide && <SearchBox value={filters.q} set={set} />}
-        {wide ? (
-          <FilterSelects data={data} filters={filters} set={set} />
-        ) : (
+    <div id="filters" className="grid gap-2">
+      {!wide && (
+        <div className="flex gap-2">
+          <SearchBox value={filters.q} set={set} />
           <FilterSheet count={inSheet}>
             <FilterSelects data={data} filters={filters} set={set} labelled />
           </FilterSheet>
-        )}
-      </div>
+        </div>
+      )}
 
       {active.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +82,7 @@ export function FilterBar({ data, filters, set }: Props) {
   )
 }
 
-function FilterSelects({
+export function FilterSelects({
   data,
   filters,
   set,
@@ -207,6 +211,11 @@ function chips(data: WorkData, filters: Filters) {
       label: STATUS_LABEL[filters.status as Status] ?? filters.status,
     },
     { key: "type", name: "Type", label: filters.type },
+    {
+      key: "due",
+      name: "Due",
+      label: filters.due && formatDate(filters.due),
+    },
     {
       key: "priority",
       name: "Priority",

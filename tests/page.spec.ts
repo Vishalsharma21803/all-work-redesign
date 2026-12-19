@@ -148,17 +148,32 @@ test("normal, empty and 5x data", async ({ page }) => {
   ).toBeVisible()
 })
 
+test("the charts filter the list", async ({ page }) => {
+  await page.goto("/")
+  if (isPhone()) await page.getByText("By client and by day").click()
+  await page.getByRole("button", { name: /1 stuck, 4 on track.*Today/ }).click()
+  await expect(jobs(page)).toHaveCount(5)
+  // On a phone the charts sit below the list, so the page goes to the result.
+  await expect(jobs(page).first()).toBeInViewport()
+  // Late work has no future day, so a card replaces the day.
+  await card(page, /^10\s*late$/).click()
+  await expect(jobs(page)).toHaveCount(10)
+  await page.getByRole("button", { name: "Clear all" }).click()
+  await page.getByRole("button", { name: /^Sunrise Foods.*on track/ }).click()
+  await expect(jobs(page)).toHaveCount(10)
+})
+
 test("the sidebar folds to icons and stays folded", async ({ page }) => {
   test.skip(isPhone(), "a phone has a menu instead")
   await page.goto("/")
   const sidebar = page.locator("aside")
   const toggle = page.getByRole("button", { name: "Sidebar" })
-  await expect(sidebar).toHaveCSS("width", "240px")
+  await expect(sidebar).toHaveCSS("width", "272px")
   await toggle.click()
   await expect(sidebar).toHaveCSS("width", "64px")
   await page.reload()
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
-  await page.getByRole("button", { name: /^Kestrel Motors/ }).click()
+  await sidebar.getByRole("button", { name: /^Kestrel Motors/ }).click()
   await expect(jobs(page)).toHaveCount(10)
 })
 
@@ -169,6 +184,29 @@ test("the phone menu filters and closes", async ({ page }) => {
   await page.getByRole("button", { name: /^Bloom Skincare/ }).click()
   await expect(page.getByRole("dialog")).toBeHidden()
   await expect(page).toHaveURL(/client=Bloom/)
+})
+
+test("no sideways scroll, and jobs on the first screen, at every size", async ({
+  page,
+}) => {
+  for (const [width, height] of isPhone()
+    ? [
+        [360, 740],
+        [375, 812],
+      ]
+    : [
+        [1024, 768],
+        [1366, 768],
+        [1920, 1080],
+      ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto("/")
+    await expect(jobs(page).first()).toBeInViewport({ ratio: 1 })
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth
+    )
+    expect(extra).toBeLessThanOrEqual(0)
+  }
 })
 
 test("the content uses the full width of a big screen", async ({ page }) => {
@@ -206,6 +244,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     "/?data=empty",
     "/?data=5x",
     "/?view=stuck&person=SD",
+    "/?due=2026-11-22",
   ]) {
     test(`accessible and no sideways scroll: ${path} ${colorScheme}`, async ({
       page,

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { MessageSquareMoreIcon, OctagonXIcon } from "lucide-react"
 import { cn } from "cn"
 import type { Filters, SetParams } from "@/lib/filters"
+import { useWide } from "@/lib/use-wide"
 import {
   countBy,
   isDueToday,
@@ -25,6 +26,7 @@ export function AnswerCards({
   filters: Filters
   set: SetParams
 }) {
+  const wide = useWide()
   const late = items.filter((item) => isLate(item, today))
   const dueToday = items.filter((item) => isDueToday(item, today))
   const stuck = items.filter(isStuck)
@@ -39,7 +41,11 @@ export function AnswerCards({
 
   const card = (view: string) => ({
     pressed: filters.view === view,
-    onToggle: () => set({ view: filters.view === view ? undefined : view }),
+    onToggle: () =>
+      set({
+        view: filters.view === view ? undefined : view,
+        due: undefined,
+      }),
   })
 
   return (
@@ -57,7 +63,7 @@ export function AnswerCards({
         {late.length > 0 ? (
           <>
             <p>{whoMoves(late)}</p>
-            <div className="mt-auto -ml-2 flex flex-wrap items-center pt-1 lg:gap-x-1">
+            <div className="mt-auto -ml-1 flex flex-wrap items-center pt-1 max-lg:justify-between lg:-ml-2 lg:gap-x-1">
               <span className="sr-only">Who has late work:</span>
               {holders.map(([initials, count]) => {
                 const picked =
@@ -71,10 +77,10 @@ export function AnswerCards({
                       set(
                         picked
                           ? { view: undefined, person: undefined }
-                          : { view: "late", person: initials }
+                          : { view: "late", person: initials, due: undefined }
                       )
                     }
-                    className="relative z-10 inline-flex h-11 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8 lg:text-sm"
+                    className="relative z-10 inline-flex h-11 items-center gap-1 rounded-md px-1 text-xs font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8 lg:px-2 lg:text-sm"
                   >
                     {firstName(initials)}
                     <span className="font-semibold tabular-nums">{count}</span>
@@ -82,7 +88,7 @@ export function AnswerCards({
                   </button>
                 )
               })}
-              <span className="w-full pl-2 text-xs">
+              <span className="pl-1 text-xs max-lg:w-full lg:pl-2">
                 Shared jobs count for each owner
               </span>
             </div>
@@ -98,7 +104,7 @@ export function AnswerCards({
         label="due today"
         className={dueToday.length > 0 ? "text-today-text" : undefined}
       >
-        <p className="text-foreground">
+        <p className="text-foreground max-lg:text-xs">
           {dueToday.length > 0 ? whoMoves(dueToday) : "Nothing due today"}
         </p>
         <p className="text-xs text-muted-foreground">
@@ -112,7 +118,7 @@ export function AnswerCards({
         {stuck.length > 0 ? (
           <>
             {waiting > 0 && (
-              <p className="flex items-center gap-1.5 text-client-text">
+              <p className="flex items-center gap-1.5 text-client-text max-lg:text-xs">
                 <MessageSquareMoreIcon
                   className="size-4 shrink-0"
                   aria-hidden
@@ -121,14 +127,16 @@ export function AnswerCards({
               </p>
             )}
             {stuck.length > waiting && (
-              <p className="flex items-center gap-1.5">
+              <p className="flex items-center gap-1.5 max-lg:text-xs">
                 <OctagonXIcon className="size-4 shrink-0" aria-hidden />
                 {stuck.length - waiting} blocked
               </p>
             )}
             {listedAbove > 0 && (
               <p className="text-xs text-muted-foreground">
-                {listedAbove} also late or due today
+                {wide
+                  ? `${listedAbove} listed under Late or Today`
+                  : `${listedAbove} also late or today`}
               </p>
             )}
           </>

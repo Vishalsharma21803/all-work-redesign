@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnswerCards } from "./components/answer-cards"
 import { AMOUNTS, DataSwitch } from "./components/data-switch"
-import { FilterBar } from "./components/filter-bar"
+import { FilterBar, FilterSelects } from "./components/filter-bar"
 import { JobSection } from "./components/job-section"
+import { Overview } from "./components/overview"
 import { SearchBox } from "./components/search-box"
 import { Shell } from "./components/shell"
 import { SideNav } from "./components/side-nav"
@@ -15,6 +16,7 @@ import {
   useUrl,
 } from "./lib/filters"
 import { loadWork, type WorkData } from "./lib/load"
+import { useWide } from "./lib/use-wide"
 import { focusContent } from "./lib/focus"
 import { formatDate, formatLongDate, groupWork, multiply } from "./lib/work"
 
@@ -68,20 +70,31 @@ function AllWork({ data: loaded }: { data: WorkData }) {
     [data]
   )
   const matching = useMemo(
-    () => items.filter((item) => matchesFilters(item, filters)),
+    // Cards ignore a picked day, or they would claim that nothing is late.
+    () =>
+      items.filter((item) =>
+        matchesFilters(item, { ...filters, due: undefined })
+      ),
     [items, filters]
   )
   const groups = useMemo(
     () =>
       groupWork(
-        matching.filter((item) => matchesView(item, today, filters.view)),
+        matching.filter(
+          (item) =>
+            matchesFilters(item, filters) &&
+            matchesView(item, today, filters.view)
+        ),
         today,
         filters.view
       ),
-    [matching, today, filters.view]
+    [matching, today, filters]
   )
   const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
   const filtering = Object.keys(filters).length > 0
+
+  const wide = useWide()
+  const overview = <Overview data={data} filters={filters} set={set} />
 
   const clearFilters = () => {
     set(NO_FILTERS)
@@ -90,7 +103,7 @@ function AllWork({ data: loaded }: { data: WorkData }) {
 
   const shell = {
     title: "All work",
-    date: formatLongDate(today),
+    date: wide ? formatLongDate(today) : formatDate(today),
     nav: (options: { folded?: boolean; onPick?: () => void }) => (
       <SideNav data={data} filters={filters} set={set} {...options} />
     ),
@@ -121,6 +134,9 @@ function AllWork({ data: loaded }: { data: WorkData }) {
   return (
     <Shell
       {...shell}
+      actions={
+        wide && <FilterSelects data={data} filters={filters} set={set} />
+      }
       search={<SearchBox value={filters.q} set={set} className="max-w-md" />}
       subtitle={
         filtering
@@ -136,6 +152,7 @@ function AllWork({ data: loaded }: { data: WorkData }) {
           filters={filters}
           set={set}
         />
+        {wide && overview}
         <FilterBar data={data} filters={filters} set={set} />
         {shown === 0 && <NoMatch onClear={clearFilters} />}
         {groups.map((group) => (
@@ -149,6 +166,8 @@ function AllWork({ data: loaded }: { data: WorkData }) {
             openAll={filtering}
           />
         ))}
+        {/* On a phone the jobs come first. */}
+        {!wide && overview}
       </div>
     </Shell>
   )

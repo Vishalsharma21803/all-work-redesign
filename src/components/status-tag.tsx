@@ -28,7 +28,7 @@ export function StatusTag({ status }: { status: Status }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 w-fit items-center gap-1.5 rounded-md text-xs font-medium whitespace-nowrap",
+        "flex h-6 w-fit items-center gap-1.5 rounded-md text-xs font-medium whitespace-nowrap",
         className
       )}
     >

@@ -10,7 +10,7 @@ export function PriorityMark({ priority }: { priority: Priority }) {
     return <span className="text-xs text-muted-foreground">{label}</span>
   const Icon = ICON[priority]
   return (
-    <span className="inline-flex items-center gap-0.5 text-xs font-semibold">
+    <span className="flex items-center gap-0.5 text-xs font-semibold">
       <Icon className="-ml-0.5 size-4" aria-hidden />
       {label}
     </span>

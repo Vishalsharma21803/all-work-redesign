@@ -3,6 +3,7 @@ import type { WorkData } from "./load.ts"
 import {
   isDueToday,
   isLate,
+  isOpen,
   isStuck,
   PRIORITY_LABEL,
   STATUS_LABEL,
@@ -20,6 +21,7 @@ export const FILTER_KEYS = [
   "status",
   "type",
   "priority",
+  "due",
   "view",
 ] as const
 export type FilterKey = (typeof FILTER_KEYS)[number]
@@ -36,6 +38,7 @@ export function parseFilters(
     person: people.map((person) => person.initials),
     status: Object.keys(STATUS_LABEL),
     type: items.map((item) => item.type),
+    due: items.map((item) => item.due),
     priority: Object.keys(PRIORITY_LABEL),
     view: Object.keys(VIEW_LABEL),
   }
@@ -61,7 +64,9 @@ export function matchesFilters(item: Item, filters: Filters) {
     (!filters.person || item.owners.includes(filters.person)) &&
     (!filters.status || item.status === filters.status) &&
     (!filters.type || item.type === filters.type) &&
-    (!filters.priority || item.priority === filters.priority)
+    (!filters.priority || item.priority === filters.priority) &&
+    // A day shows the work still to do, the same count as its bar.
+    (!filters.due || (item.due === filters.due && isOpen(item)))
   )
 }
 

@@ -2,9 +2,11 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import {
+  byLoad,
   formatDue,
   groupWork,
   multiply,
+  nextDays,
   sectionOf,
   type Item,
 } from "../src/lib/work.ts"
@@ -97,4 +99,15 @@ test("5x keeps every job unique and every section five times as big", () => {
     groupWork(many, today).map((g) => g.items.length),
     [50, 25, 35, 50, 45, 45]
   )
+})
+
+test("open work splits into late, stuck and on track", () => {
+  assert.deepEqual(byLoad(items, today), { late: 10, stuck: 8, moving: 23 })
+})
+
+test("the next days cross into a new month", () => {
+  const days = nextDays(today, 14)
+  assert.equal(days[0], "2026-11-20")
+  assert.equal(days[11], "2026-12-01")
+  assert.equal(days[13], "2026-12-03")
 })

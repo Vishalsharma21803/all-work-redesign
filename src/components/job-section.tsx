@@ -41,7 +41,7 @@ export function JobSection({
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setChoice(!open)}
-          className="flex h-12 w-full items-center gap-2 px-4 text-left -outline-offset-2 transition-colors hover:bg-muted/60"
+          className="flex h-12 w-full items-center gap-2 px-4 text-left -outline-offset-2 transition-colors hover:bg-muted/60 lg:h-10"
         >
           <span className="text-base font-semibold">{group.title}</span>
           <span className="text-base text-muted-foreground tabular-nums">

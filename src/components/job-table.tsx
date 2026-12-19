@@ -3,6 +3,7 @@ import {
   formatDate,
   isDueToday,
   isLate,
+  PRIORITY_LABEL,
   type Item,
   type Person,
 } from "@/lib/work"
@@ -10,13 +11,14 @@ import { DueTag } from "./due-tag"
 import { PriorityMark } from "./priority-mark"
 import { StatusTag } from "./status-tag"
 
-const cell = "px-2 py-2.5 align-middle first:pl-4 last:pr-4"
+const cell = "px-2 py-2 align-middle first:pl-4 last:pr-4"
 const second = "block text-xs text-muted-foreground"
 
 /**
  * Laptop view: every field in its own column. All sections share the same
  * widths, so columns line up down the page. Type gets a column once there is
- * room; until then it sits under the title.
+ * room; until then it sits under the title. Priority does the same on a very
+ * narrow table.
  */
 export function JobTable({
   label,
@@ -47,10 +49,10 @@ export function JobTable({
           <th scope="col" className="w-38 @6xl:w-44">
             Status
           </th>
-          <th scope="col" className="w-22 @6xl:w-28">
+          <th scope="col" className="hidden w-22 @4xl:table-cell @6xl:w-28">
             Priority
           </th>
-          <th scope="col" className="w-[17%]">
+          <th scope="col" className="w-[17%] @7xl:w-[19%]">
             Owners
           </th>
         </tr>
@@ -75,6 +77,10 @@ export function JobTable({
               <span className={second}>
                 {item.id}
                 <span className="@6xl:hidden"> · {item.type}</span>
+                <span className="@4xl:hidden">
+                  {" "}
+                  · {PRIORITY_LABEL[item.priority]} priority
+                </span>
               </span>
             </th>
             <td className={cell}>
@@ -85,13 +91,17 @@ export function JobTable({
             <td className={cell}>
               <StatusTag status={item.status} />
             </td>
-            <td className={cell}>
+            <td className={cn(cell, "hidden @4xl:table-cell")}>
               <PriorityMark priority={item.priority} />
             </td>
             <td className={cell}>
               {item.owners.map((initials) => (
                 <span key={initials} className="block">
                   {people.get(initials)?.name ?? initials}
+                  <span className="hidden text-xs text-muted-foreground @7xl:inline">
+                    {" "}
+                    · {people.get(initials)?.role}
+                  </span>
                 </span>
               ))}
             </td>

@@ -25,6 +25,7 @@ export function Shell({
   date,
   nav,
   search,
+  actions,
   footer,
   children,
 }: {
@@ -33,6 +34,7 @@ export function Shell({
   date?: string
   nav?: (options: NavOptions) => ReactNode
   search?: ReactNode
+  actions?: ReactNode
   footer?: ReactNode
   children: ReactNode
 }) {
@@ -51,11 +53,13 @@ export function Shell({
           id="sidebar"
           className={cn(
             "sticky top-0 flex h-svh shrink-0 flex-col overflow-x-clip overflow-y-auto border-r bg-card transition-[width] duration-200 ease-out",
-            open ? "w-60" : "w-16"
+            open ? "w-68" : "w-16"
           )}
         >
           <Brand folded={!open} />
-          <div className="p-3">{nav?.({ folded: !open })}</div>
+          <div className="p-3">
+            {nav ? nav({ folded: !open }) : <NavLoading />}
+          </div>
         </aside>
       )}
 
@@ -84,7 +88,13 @@ export function Shell({
             </>
           )}
           {wide && search}
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            {date && (
+              <p className="text-muted-foreground">
+                <span className="max-lg:sr-only">Today is </span>
+                <span className="font-medium text-foreground">{date}</span>
+              </p>
+            )}
             <ThemeMenu />
           </div>
         </header>
@@ -92,19 +102,18 @@ export function Shell({
         <main
           id="content"
           tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col gap-4 p-4 outline-none lg:px-6 lg:py-5"
+          className="@container flex min-w-0 flex-1 flex-col gap-4 p-4 outline-none lg:px-6 lg:py-4"
         >
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h1 className="text-title font-semibold tracking-tight">{title}</h1>
-            <p className="text-muted-foreground" aria-live="polite">
-              {subtitle}
-            </p>
-            {date && (
-              <p className="text-muted-foreground lg:ml-auto">
-                Today is{" "}
-                <span className="font-medium text-foreground">{date}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-3">
+              <h1 className="text-title font-semibold tracking-tight">
+                {title}
+              </h1>
+              <p className="text-muted-foreground" aria-live="polite">
+                {subtitle}
               </p>
-            )}
+            </div>
+            <div className="flex flex-wrap gap-2">{actions}</div>
           </div>
           {children}
         </main>
@@ -116,6 +125,14 @@ export function Shell({
     </div>
   )
 }
+
+const NavLoading = () => (
+  <div aria-hidden className="grid gap-2">
+    {Array.from({ length: 9 }, (_, i) => (
+      <div key={i} className="h-8 animate-pulse rounded-lg bg-muted" />
+    ))}
+  </div>
+)
 
 function Brand({ folded = false }: { folded?: boolean }) {
   return (
