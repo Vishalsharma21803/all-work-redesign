@@ -13,6 +13,7 @@ const buttonVariants = cva(
         ghost:
           "border-transparent px-3 text-muted-foreground hover:bg-muted hover:text-foreground",
       },
+      size: { default: "", icon: "w-11 px-0 lg:w-9" },
     },
     defaultVariants: { variant: "default" },
   }
@@ -21,13 +22,14 @@ const buttonVariants = cva(
 export function Button({
   className,
   variant,
+  size,
   type = "button",
   ...props
 }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants>) {
   return (
     <button
       type={type}
-      className={cn(buttonVariants({ variant }), className)}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   )

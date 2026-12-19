@@ -1,6 +1,5 @@
-import { useRef } from "react"
 import { Dialog } from "@base-ui/react/dialog"
-import { SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
+import { SlidersHorizontalIcon, XIcon } from "lucide-react"
 import {
   NO_FILTERS,
   VIEW_LABEL,
@@ -17,8 +16,8 @@ import {
   type Priority,
   type Status,
 } from "@/lib/work"
+import { SearchBox } from "./search-box"
 import { Button } from "./ui/button"
-import { Input } from "./ui/input"
 import { FilterSelect, type SelectOption } from "./ui/select"
 
 const toOptions = (labels: Record<string, string>): SelectOption[] =>
@@ -28,41 +27,13 @@ type Props = { data: WorkData; filters: Filters; set: SetParams }
 
 export function FilterBar({ data, filters, set }: Props) {
   const wide = useWide()
-  const searchRef = useRef<HTMLInputElement>(null)
   const active = chips(data, filters)
   const inSheet = active.filter((c) => c.key !== "q" && c.key !== "view").length
 
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-0 flex-1 lg:max-w-64 lg:min-w-48">
-          <SearchIcon
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            ref={searchRef}
-            type="search"
-            aria-label="Search jobs"
-            placeholder="Search jobs"
-            value={filters.q ?? ""}
-            onChange={(e) => set({ q: e.target.value }, true)}
-            className="px-9 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {filters.q && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                set({ q: undefined }, true)
-                searchRef.current?.focus()
-              }}
-              className="absolute top-0 right-0 grid size-11 place-items-center text-muted-foreground hover:text-foreground lg:size-9"
-            >
-              <XIcon className="size-4" aria-hidden />
-            </button>
-          )}
-        </div>
+        {!wide && <SearchBox value={filters.q} set={set} />}
         {wide ? (
           <FilterSelects data={data} filters={filters} set={set} />
         ) : (

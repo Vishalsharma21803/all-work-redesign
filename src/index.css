@@ -7,7 +7,7 @@
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Type scale: 12, 14, 16, 40. Nothing else. */
+  /* Type scale: 12, 14, 16, 24, 40. Nothing else. */
   --text-*: initial;
   --text-xs: 12px;
   --text-xs--line-height: 16px;
@@ -15,6 +15,8 @@
   --text-sm--line-height: 20px;
   --text-base: 16px;
   --text-base--line-height: 24px;
+  --text-title: 24px;
+  --text-title--line-height: 32px;
   --text-figure: 40px;
   --text-figure--line-height: 40px;
 
@@ -96,6 +98,8 @@
   html {
     background: var(--background);
     scrollbar-color: var(--input) transparent;
+    /* Keeps focused controls clear of the sticky header and footer. */
+    scroll-padding-block: 72px;
   }
   body {
     @apply bg-background font-sans text-sm text-foreground antialiased;

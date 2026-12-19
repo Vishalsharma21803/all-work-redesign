@@ -142,10 +142,42 @@ test("normal, empty and 5x data", async ({ page }) => {
   await expect(card(page, /^50\s*late$/)).toBeVisible()
   await page.getByRole("button", { name: "Show all 50" }).first().click()
   await expect(page.getByText("WRD-323")).toBeVisible()
-  await page.getByRole("banner").getByText("Normal").click()
+  await page.getByRole("contentinfo").getByText("Normal").click()
   await expect(
     page.getByText("50 jobs across 5 clients", { exact: true })
   ).toBeVisible()
+})
+
+test("the sidebar folds to icons and stays folded", async ({ page }) => {
+  test.skip(isPhone(), "a phone has a menu instead")
+  await page.goto("/")
+  const sidebar = page.locator("aside")
+  const toggle = page.getByRole("button", { name: "Sidebar" })
+  await expect(sidebar).toHaveCSS("width", "240px")
+  await toggle.click()
+  await expect(sidebar).toHaveCSS("width", "64px")
+  await page.reload()
+  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  await page.getByRole("button", { name: /^Kestrel Motors/ }).click()
+  await expect(jobs(page)).toHaveCount(10)
+})
+
+test("the phone menu filters and closes", async ({ page }) => {
+  test.skip(!isPhone(), "a laptop has the sidebar")
+  await page.goto("/")
+  await page.getByRole("button", { name: "Menu" }).click()
+  await page.getByRole("button", { name: /^Bloom Skincare/ }).click()
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await expect(page).toHaveURL(/client=Bloom/)
+})
+
+test("the content uses the full width of a big screen", async ({ page }) => {
+  test.skip(isPhone(), "big screens only")
+  await page.setViewportSize({ width: 2560, height: 1440 })
+  await page.goto("/")
+  await expect(jobs(page).first()).toBeVisible()
+  const box = await page.locator("main").boundingBox()
+  expect(box!.width).toBeGreaterThan(2250)
 })
 
 test("a failed load can be retried", async ({ page }) => {
@@ -161,7 +193,8 @@ test("the theme follows the device until one is picked", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" })
   await page.goto("/")
   await expect(page.locator("html")).toHaveClass(/dark/)
-  await page.getByText("Light", { exact: true }).click()
+  await page.getByRole("button", { name: "Theme" }).click()
+  await page.getByRole("menuitemradio", { name: "Light" }).click()
   await expect(page.locator("html")).not.toHaveClass(/dark/)
   await page.reload()
   await expect(page.locator("html")).not.toHaveClass(/dark/)

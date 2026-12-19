@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnswerCards } from "./components/answer-cards"
-import { ClientNav } from "./components/client-nav"
 import { AMOUNTS, DataSwitch } from "./components/data-switch"
 import { FilterBar } from "./components/filter-bar"
 import { JobSection } from "./components/job-section"
+import { SearchBox } from "./components/search-box"
 import { Shell } from "./components/shell"
+import { SideNav } from "./components/side-nav"
 import { LoadFailed, Loading, NoMatch, NoWork } from "./components/states"
 import {
   matchesFilters,
@@ -15,7 +16,7 @@ import {
 } from "./lib/filters"
 import { loadWork, type WorkData } from "./lib/load"
 import { focusContent } from "./lib/focus"
-import { groupWork, multiply } from "./lib/work"
+import { formatDate, formatLongDate, groupWork, multiply } from "./lib/work"
 
 export function App() {
   const [data, setData] = useState<WorkData | "failed">()
@@ -34,7 +35,7 @@ export function App() {
 
   if (data && data !== "failed") return <AllWork data={data} />
   return (
-    <Shell controls={<div className="h-12 max-lg:w-full lg:h-9" />}>
+    <Shell title="All work">
       {data === "failed" ? (
         <LoadFailed
           onRetry={() => {
@@ -87,16 +88,31 @@ function AllWork({ data: loaded }: { data: WorkData }) {
     focusContent()
   }
 
-  const controls = (
-    <DataSwitch
-      value={amount}
-      onChange={(next) => set({ data: next === "normal" ? undefined : next })}
-    />
-  )
+  const shell = {
+    title: "All work",
+    date: formatLongDate(today),
+    nav: (options: { folded?: boolean; onPick?: () => void }) => (
+      <SideNav data={data} filters={filters} set={set} {...options} />
+    ),
+    footer: (
+      <>
+        <p>
+          {items.length} {items.length === 1 ? "job" : "jobs"} in the tracker.
+          Data as of {formatDate(today)}.
+        </p>
+        <DataSwitch
+          value={amount}
+          onChange={(next) =>
+            set({ data: next === "normal" ? undefined : next })
+          }
+        />
+      </>
+    ),
+  }
 
   if (items.length === 0) {
     return (
-      <Shell subtitle="0 jobs" controls={controls}>
+      <Shell {...shell} subtitle="0 jobs">
         <NoWork />
       </Shell>
     )
@@ -104,13 +120,13 @@ function AllWork({ data: loaded }: { data: WorkData }) {
 
   return (
     <Shell
+      {...shell}
+      search={<SearchBox value={filters.q} set={set} className="max-w-md" />}
       subtitle={
         filtering
           ? `${shown} of ${items.length} jobs`
           : `${items.length} jobs across ${data.clients.length} clients`
       }
-      controls={controls}
-      sidebar={<ClientNav data={data} filters={filters} set={set} />}
     >
       <div className="grid gap-4">
         <AnswerCards

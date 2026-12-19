@@ -78,6 +78,17 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export const formatDate = (iso: string) =>
   dateFormat.format(toTime(iso)).replace(",", "")
 
+const longDateFormat = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+})
+/** "Friday 20 November 2026" */
+export const formatLongDate = (iso: string) =>
+  longDateFormat.format(toTime(iso)).replace(",", "")
+
 /** "4 days late", "Today", "Sat 21 Nov". */
 export function formatDue(item: Item, today: string) {
   if (isDueToday(item, today)) return "Today"

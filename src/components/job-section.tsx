@@ -33,9 +33,9 @@ export function JobSection({
   return (
     <section
       ref={sectionRef}
-      className="@container scroll-mt-4 overflow-clip rounded-xl border bg-card"
+      className="@container overflow-clip rounded-xl border bg-card"
     >
-      <h2 className="sticky top-0 z-10 bg-card">
+      <h2 className="sticky top-14 z-10 bg-card">
         <button
           type="button"
           aria-expanded={open}
