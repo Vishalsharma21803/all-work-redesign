@@ -3,7 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="What is late, what is due today, and what is stuck, across every client."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>All work · Workspace</title>
+    <script>
+      // Set the theme before the first paint, so the page never flashes.
+      ;(function () {
+        var saved = null
+        try {
+          saved = localStorage.getItem("all-work:theme")
+        } catch (e) {}
+        var dark =
+          saved === "dark" ||
+          (saved !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.classList.toggle("dark", dark)
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

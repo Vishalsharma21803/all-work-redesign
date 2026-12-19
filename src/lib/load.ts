@@ -1,7 +1,10 @@
 import type { Client, Item, Person } from "./work"
 
 const WORK_URL = new URL("../../data/work-items.json", import.meta.url)
-const PEOPLE_URL = new URL("../../data/people-and-clients.json", import.meta.url)
+const PEOPLE_URL = new URL(
+  "../../data/people-and-clients.json",
+  import.meta.url
+)
 
 export type WorkData = {
   today: string

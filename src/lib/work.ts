@@ -1,9 +1,5 @@
 export type Status =
-  | "todo"
-  | "in_progress"
-  | "client_review"
-  | "blocked"
-  | "done"
+  "todo" | "in_progress" | "client_review" | "blocked" | "done"
 export type Priority = "low" | "normal" | "high" | "urgent"
 
 export type Item = {
