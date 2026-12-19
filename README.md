@@ -1,58 +1,46 @@
-# Frontend assignment: "What do I do first?"
+# All work: what do I do first?
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of a studio's work tracker, 50 jobs across 5 clients, so late and blocked work stands out.
 
-![The starting screen](docs/starting-screen.png)
+![The redesigned screen on a laptop and a phone](docs/after.png)
 
-All names, clients and brands in this repo are made up.
+## The 3 questions
 
-## Your task
+1. **What is late, and who has it?** 10 jobs. The red card gives the count, how many we can move ourselves, and the people holding them.
+2. **What is due today?** 5 jobs. The second card.
+3. **What is stuck, and who is it waiting on?** 12 jobs: 8 wait on the client, 4 are blocked. The third card.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+Click a card to see only those jobs. The list below runs in the order to work: late, today, stuck, next 3 days.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## What changed, and why
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+| | What | Why |
+|---|---|---|
+| **Removed** | The ID-ordered table | ID order says nothing about urgency. |
+| | Sidebar links that went nowhere | Client links stay, and now filter the list and show late counts. |
+| | Initials | Full names need no decoding. |
+| **Grouped** | Jobs into Late, Due today, Stuck, Next 3 days, Later and Done | Six headings are quicker to scan than 50 rows. Each job appears once. |
+| | Client review and blocked into "Stuck" | We cannot move either without someone else. |
+| **Moved** | Late work to the top, oldest first | Only 1 of the 10 late jobs is marked urgent, so sorting by priority would bury the rest. |
+| | The due date to the start of the row | "4 days late" is read before the title. |
+| **Behind a click** | Later and Done | Not needed at 10 am. |
+| | Type, brand, exact date, and normal or low priority | Useful once you pick a job. Open a row to see every field. |
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+IDs stay visible because 11 titles repeat. Red, amber, blue and green only ever mean late, today, waiting on client and done, always with words beside them. No fields were added to the data. It does not say why a job is blocked, so the page does not guess.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+## States
 
-**AI tools are allowed.** Add a short note on how you used them.
+Use the "Demo data" switch, or open `?data=empty` or `?data=5x`. The 5x set repeats the 50 real jobs with new IDs. Sections over 10 jobs are cut short behind "Show all", while the cards still count everything. Loading, failed loading and "no match" are covered too.
 
 ## Run it
 
-No install needed. From this folder:
+Needs Node 22.18 or newer.
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev
+npm test               # grouping and filter rules
+npm run test:browser   # laptop and phone, both themes, accessibility (needs Chrome)
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+Built with React, Vite and Tailwind. The rules are in `src/lib/work.ts`, the filters in `src/lib/filters.ts`. The visual base is [fluid-dashboards](https://github.com/mohiwalla/fluid-dashboards), used with permission, with a light theme added.
