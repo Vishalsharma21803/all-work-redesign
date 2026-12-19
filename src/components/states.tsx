@@ -68,16 +68,16 @@ export const LoadFailed = ({ onRetry }: { onRetry: () => void }) => (
   </Message>
 )
 
-/** Same shape as the loaded page, so nothing jumps when the data arrives. */
+/** Same shape as the loaded page, so little moves when the data arrives. */
 export function Loading() {
   const block = "animate-pulse rounded-xl bg-muted"
   return (
     <div className="grid gap-4" role="status">
       <span className="sr-only">Loading jobs</span>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-4">
-        <div className={cn(block, "col-span-2 h-48 lg:col-span-1 lg:h-36")} />
-        <div className={cn(block, "h-36")} />
-        <div className={cn(block, "h-36")} />
+        <div className={cn(block, "col-span-2 h-53 lg:col-span-1 lg:h-39")} />
+        <div className={cn(block, "h-36 lg:h-39")} />
+        <div className={cn(block, "h-36 lg:h-39")} />
       </div>
       <div className={cn(block, "h-11 lg:h-9")} />
       <div className={cn(block, "h-96")} />

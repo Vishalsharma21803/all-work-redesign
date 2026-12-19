@@ -126,7 +126,7 @@ function AllWork({ data: loaded }: { data: WorkData }) {
           <JobSection
             // A new filter starts fresh, so a section closed earlier cannot
             // hide its matches.
-            key={`${group.id} ${JSON.stringify(filters)}`}
+            key={`${group.id} ${JSON.stringify({ ...filters, q: filters.q?.trim() })}`}
             group={group}
             today={today}
             people={people}

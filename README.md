@@ -17,7 +17,7 @@ Click a card to see only those jobs. The list below runs in the order to work: l
 | | What | Why |
 |---|---|---|
 | **Removed** | The ID-ordered table | ID order says nothing about urgency. |
-| | Sidebar links that went nowhere | Client links stay, and now filter the list and show late counts. On a phone they are in Filters. |
+| | Sidebar links that went nowhere | Client links stay. They now filter the list and, on a laptop, show late counts. On a phone, pick a client in Filters. |
 | | Initials | Full names need no decoding. |
 | **Grouped** | Jobs into Late, Due today, Stuck, Next 3 days, Later and Done | Six headings are quicker to scan than 50 rows. Each job appears once. |
 | | Client review and blocked into "Stuck" | We cannot move either without someone else. |
