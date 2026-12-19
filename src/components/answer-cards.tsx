@@ -54,24 +54,24 @@ export function AnswerCards({
         {late.length > 0 ? (
           <>
             <p>{whoMoves(late)}</p>
-            <div className="mt-auto flex flex-wrap items-center gap-x-1 pt-1 max-lg:-ml-2">
+            <div className="mt-auto -ml-2 flex flex-wrap items-center gap-x-1 pt-1">
               <span className="sr-only">Who has late work:</span>
               {holders.map(([initials, count]) => (
                 <button
                   key={initials}
                   type="button"
-                  aria-label={`${people.get(initials)?.name ?? initials}, ${count} late`}
                   aria-pressed={
                     filters.person === initials && filters.view === "late"
                   }
                   onClick={() => set({ view: "late", person: initials })}
-                  className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8 lg:first-of-type:-ml-2"
+                  className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8"
                 >
                   {firstName(initials)}
                   <span className="font-semibold tabular-nums">{count}</span>
+                  <span className="sr-only">late</span>
                 </button>
               ))}
-              <span className="ml-auto text-xs max-xl:hidden">
+              <span className="ml-auto text-xs max-[1400px]:hidden">
                 Shared jobs count for each owner
               </span>
             </div>
@@ -172,7 +172,7 @@ function Card({
           type="button"
           aria-pressed={pressed}
           onClick={onToggle}
-          className="flex items-baseline gap-2 font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
+          className="flex items-baseline gap-2 text-left font-semibold outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
         >
           <span className="text-figure tracking-tight tabular-nums">
             {count}

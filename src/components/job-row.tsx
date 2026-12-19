@@ -37,7 +37,7 @@ export function JobRow({
         aria-controls={detailsId}
         onClick={() => setOpen(!open)}
         className={cn(
-          "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-muted/60 lg:min-h-14 lg:grid-cols-[104px_minmax(0,1fr)_152px_192px_16px] lg:py-2",
+          "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-muted/60 lg:min-h-14 lg:grid-cols-[88px_minmax(0,1fr)_136px_136px_16px] lg:py-2 xl:grid-cols-[104px_minmax(0,1fr)_152px_192px_16px]",
           late && "bg-late-soft hover:bg-late-soft/60"
         )}
       >
@@ -89,7 +89,7 @@ export function JobRow({
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         )}
       >
-        <dl className="grid grid-cols-2 gap-x-4 overflow-hidden px-4 lg:grid-cols-4 lg:pl-34 [&>div]:pb-4">
+        <dl className="grid grid-cols-2 gap-x-4 overflow-hidden px-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] lg:pl-30 xl:pl-34 [&>div]:py-3">
           <Field name="Owners" className="col-span-2 lg:col-span-1">
             {owners.map((o) => (
               <span key={o.initials} className="block">
