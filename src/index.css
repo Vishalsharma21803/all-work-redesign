@@ -31,7 +31,6 @@
   --color-late: var(--late);
   --color-late-foreground: var(--late-foreground);
   --color-late-text: var(--late-text);
-  --color-late-soft: var(--late-soft);
   --color-today-text: var(--today-text);
   --color-today-soft: var(--today-soft);
   --color-client-text: var(--client-text);
@@ -61,7 +60,6 @@
   --late: #bd2a20;
   --late-foreground: #ffffff;
   --late-text: #a8231a;
-  --late-soft: #fdf1f0;
   --today-text: #854600;
   --today-soft: #fdf0d9;
   --client-text: #1c54ad;
@@ -84,7 +82,6 @@
   --late: #bf2e24;
   --late-foreground: #ffffff;
   --late-text: #ff9a91;
-  --late-soft: #241312;
   --today-text: #fbcb62;
   --today-soft: #33270c;
   --client-text: #93c0ff;

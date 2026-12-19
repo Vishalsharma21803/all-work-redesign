@@ -2,7 +2,9 @@ import { useId, useRef, useState } from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { cn } from "cn"
 import type { Group, Person } from "@/lib/work"
+import { useWide } from "@/lib/use-wide"
 import { JobRow } from "./job-row"
+import { JobTable } from "./job-table"
 import { Button } from "./ui/button"
 
 /** Above the busiest section on a normal day, so only overload is cut short. */
@@ -20,6 +22,7 @@ export function JobSection({
   /** While filtering, no match should hide inside a closed section. */
   openAll: boolean
 }) {
+  const wide = useWide()
   const [choice, setChoice] = useState<boolean>()
   const open = choice ?? (openAll || !group.startsClosed)
   const [showAll, setShowAll] = useState(false)
@@ -30,7 +33,7 @@ export function JobSection({
   return (
     <section
       ref={sectionRef}
-      className="scroll-mt-4 overflow-clip rounded-xl border bg-card"
+      className="@container scroll-mt-4 overflow-clip rounded-xl border bg-card"
     >
       <h2 className="sticky top-0 z-10 bg-card">
         <button
@@ -57,11 +60,20 @@ export function JobSection({
         </button>
       </h2>
       <div id={listId} hidden={!open}>
-        <ul>
-          {visible.map((item) => (
-            <JobRow key={item.id} item={item} today={today} people={people} />
-          ))}
-        </ul>
+        {wide ? (
+          <JobTable
+            label={group.title}
+            items={visible}
+            today={today}
+            people={people}
+          />
+        ) : (
+          <ul>
+            {visible.map((item) => (
+              <JobRow key={item.id} item={item} today={today} people={people} />
+            ))}
+          </ul>
+        )}
         {total > LIMIT && (
           <div className="border-t p-2">
             <Button

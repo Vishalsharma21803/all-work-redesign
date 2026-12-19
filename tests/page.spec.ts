@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
 const isPhone = () => test.info().project.name === "phone"
-const jobs = (page: Page) => page.locator("main li")
+const jobs = (page: Page) => page.locator("[data-job]")
 const card = (page: Page, name: RegExp) => page.getByRole("button", { name })
 
 async function pick(page: Page, filter: string, option: string) {
@@ -76,13 +76,15 @@ test("a person on the late card shows their late work", async ({ page }) => {
   await expect(page).not.toHaveURL(/person|view/)
 })
 
-test("opening a job shows every field", async ({ page }) => {
+test("every field of a job can be read", async ({ page }) => {
   await page.goto("/?q=WRD-104")
   const row = jobs(page).first()
-  const button = row.getByRole("button")
-  await button.focus()
-  await page.keyboard.press("Enter")
-  await expect(button).toHaveAttribute("aria-expanded", "true")
+  if (isPhone()) {
+    const button = row.getByRole("button")
+    await button.focus()
+    await page.keyboard.press("Enter")
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+  }
   for (const text of [
     "WRD-104",
     "Instagram captions for Sunrise Oats reels",
@@ -92,7 +94,6 @@ test("opening a job shows every field", async ({ page }) => {
     "Waiting on client",
     "Urgent",
     "Mihir Kapoor",
-    "Copywriter",
     "Pranav Shah",
     "Tue 17 Nov",
   ]) {

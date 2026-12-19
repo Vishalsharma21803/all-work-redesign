@@ -28,7 +28,10 @@ export function AnswerCards({
   const late = items.filter((item) => isLate(item, today))
   const dueToday = items.filter((item) => isDueToday(item, today))
   const stuck = items.filter(isStuck)
-  const stuckAndLate = stuck.filter((item) => isLate(item, today)).length
+  // These sit under Late or Due today in the list, so the card says so.
+  const listedAbove = stuck.filter(
+    (item) => isLate(item, today) || isDueToday(item, today)
+  ).length
   const waiting = stuck.filter((item) => item.status === "client_review").length
   const firstName = (initials: string) =>
     people.get(initials)?.name.split(" ")[0] ?? initials
@@ -54,7 +57,7 @@ export function AnswerCards({
         {late.length > 0 ? (
           <>
             <p>{whoMoves(late)}</p>
-            <div className="mt-auto -ml-2 flex flex-wrap items-center gap-x-1 pt-1">
+            <div className="mt-auto -ml-2 flex flex-wrap items-center pt-1 lg:gap-x-1">
               <span className="sr-only">Who has late work:</span>
               {holders.map(([initials, count]) => {
                 const picked =
@@ -71,7 +74,7 @@ export function AnswerCards({
                           : { view: "late", person: initials }
                       )
                     }
-                    className="relative z-10 inline-flex h-11 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8"
+                    className="relative z-10 inline-flex h-11 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors hover:bg-white/15 focus-visible:outline-white aria-pressed:bg-white/20 lg:h-8 lg:text-sm"
                   >
                     {firstName(initials)}
                     <span className="font-semibold tabular-nums">{count}</span>
@@ -123,9 +126,9 @@ export function AnswerCards({
                 {stuck.length - waiting} blocked
               </p>
             )}
-            {stuckAndLate > 0 && (
+            {listedAbove > 0 && (
               <p className="text-xs text-muted-foreground">
-                {stuckAndLate} of these {stuckAndLate === 1 ? "is" : "are"} late
+                {listedAbove} also late or due today
               </p>
             )}
           </>
