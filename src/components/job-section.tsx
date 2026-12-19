@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { cn } from "cn"
 import type { Group, Person } from "@/lib/work"
@@ -24,10 +24,14 @@ export function JobSection({
   const open = choice ?? (openAll || !group.startsClosed)
   const [showAll, setShowAll] = useState(false)
   const listId = useId()
+  const sectionRef = useRef<HTMLElement>(null)
   const total = group.items.length
   const visible = showAll ? group.items : group.items.slice(0, LIMIT)
   return (
-    <section className="overflow-clip rounded-xl border bg-card">
+    <section
+      ref={sectionRef}
+      className="scroll-mt-4 overflow-clip rounded-xl border bg-card"
+    >
       <h2 className="sticky top-0 z-10 bg-card">
         <button
           type="button"
@@ -64,7 +68,12 @@ export function JobSection({
               variant="ghost"
               className="w-full"
               aria-expanded={showAll}
-              onClick={() => setShowAll(!showAll)}
+              onClick={() => {
+                // Go back to the top first, or the page jumps past the
+                // next sections when this one shrinks.
+                if (showAll) sectionRef.current?.scrollIntoView()
+                setShowAll(!showAll)
+              }}
             >
               {showAll ? "Show fewer" : `Show all ${total}`}
             </Button>

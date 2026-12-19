@@ -1,5 +1,15 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react"
-import { isDueToday, isLate, isStuck, type Item } from "./work.ts"
+import { useCallback, useSyncExternalStore } from "react"
+import type { WorkData } from "./load.ts"
+import {
+  isDueToday,
+  isLate,
+  isStuck,
+  PRIORITY_LABEL,
+  STATUS_LABEL,
+  type Item,
+} from "./work.ts"
+
+export const VIEW_LABEL = { late: "Late", today: "Due today", stuck: "Stuck" }
 
 /** Each filter is one URL parameter, so any view can be shared or bookmarked. */
 export const FILTER_KEYS = [
@@ -15,13 +25,27 @@ export const FILTER_KEYS = [
 export type FilterKey = (typeof FILTER_KEYS)[number]
 export type Filters = Partial<Record<FilterKey, string>>
 
-export function parseFilters(search: string): Filters {
+/** Reads the URL. Values the data does not know, like an old link, are ignored. */
+export function parseFilters(
+  search: string,
+  { items, people, clients }: Omit<WorkData, "today">
+): Filters {
+  const known: Partial<Record<FilterKey, string[]>> = {
+    client: clients.map((client) => client.name),
+    brand: clients.flatMap((client) => client.brands),
+    person: people.map((person) => person.initials),
+    status: Object.keys(STATUS_LABEL),
+    type: items.map((item) => item.type),
+    priority: Object.keys(PRIORITY_LABEL),
+    view: Object.keys(VIEW_LABEL),
+  }
   const params = new URLSearchParams(search)
   const filters: Filters = {}
   for (const key of FILTER_KEYS) {
     const value = params.get(key)
     // Kept untrimmed, so a space can be typed in the search box.
-    if (value?.trim()) filters[key] = value
+    if (value?.trim() && (known[key]?.includes(value) ?? true))
+      filters[key] = value
   }
   return filters
 }
@@ -66,7 +90,6 @@ export type SetParams = (
 
 export function useUrl() {
   const search = useSyncExternalStore(subscribe, () => location.search)
-  const filters = useMemo(() => parseFilters(search), [search])
   const set = useCallback<SetParams>((patch, replace = false) => {
     const params = new URLSearchParams(location.search)
     for (const [key, value] of Object.entries(patch)) {
@@ -79,7 +102,7 @@ export function useUrl() {
     else history.pushState(null, "", url)
     window.dispatchEvent(new Event(CHANGED))
   }, [])
-  return { search, filters, set }
+  return { search, set }
 }
 
 export const NO_FILTERS = Object.fromEntries(

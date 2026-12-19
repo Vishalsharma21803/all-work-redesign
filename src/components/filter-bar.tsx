@@ -3,11 +3,13 @@ import { Dialog } from "@base-ui/react/dialog"
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import {
   NO_FILTERS,
+  VIEW_LABEL,
   type FilterKey,
   type Filters,
   type SetParams,
 } from "@/lib/filters"
 import type { WorkData } from "@/lib/load"
+import { focusContent } from "@/lib/focus"
 import { useWide } from "@/lib/use-wide"
 import {
   PRIORITY_LABEL,
@@ -18,12 +20,6 @@ import {
 import { Button } from "./ui/button"
 import { Input } from "./ui/input"
 import { FilterSelect, type SelectOption } from "./ui/select"
-
-const VIEW_LABEL: Record<string, string> = {
-  late: "Late",
-  today: "Due today",
-  stuck: "Stuck",
-}
 
 const toOptions = (labels: Record<string, string>): SelectOption[] =>
   Object.entries(labels).map(([value, label]) => ({ value, label }))
@@ -83,7 +79,10 @@ export function FilterBar({ data, filters, set }: Props) {
               key={key}
               type="button"
               aria-label={`Remove filter: ${name} ${label}`}
-              onClick={() => set({ [key]: undefined })}
+              onClick={() => {
+                set({ [key]: undefined })
+                focusContent()
+              }}
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-muted px-3 text-xs font-medium transition-colors hover:bg-border lg:h-8"
             >
               <span>
@@ -95,7 +94,10 @@ export function FilterBar({ data, filters, set }: Props) {
           <Button
             variant="ghost"
             className="lg:h-8"
-            onClick={() => set(NO_FILTERS)}
+            onClick={() => {
+              set(NO_FILTERS)
+              focusContent()
+            }}
           >
             Clear all
           </Button>
@@ -213,7 +215,11 @@ function FilterSheet({
 
 function chips(data: WorkData, filters: Filters) {
   const all: { key: FilterKey; name: string; label?: string }[] = [
-    { key: "view", name: "Showing", label: VIEW_LABEL[filters.view ?? ""] },
+    {
+      key: "view",
+      name: "Showing",
+      label: VIEW_LABEL[filters.view as keyof typeof VIEW_LABEL],
+    },
     { key: "q", name: "Search", label: filters.q },
     { key: "client", name: "Client", label: filters.client },
     { key: "brand", name: "Brand", label: filters.brand },

@@ -72,6 +72,8 @@ test("a person on the late card shows their late work", async ({ page }) => {
   await page.goto("/")
   await card(page, /^Pranav\s*4\s*late$/).click()
   await expect(jobs(page)).toHaveCount(4)
+  await card(page, /^Pranav\s*4\s*late$/).click()
+  await expect(page).not.toHaveURL(/person|view/)
 })
 
 test("opening a job shows every field", async ({ page }) => {
@@ -96,6 +98,30 @@ test("opening a job shows every field", async ({ page }) => {
   ]) {
     await expect(row).toContainText(text)
   }
+})
+
+test("a closed section opens again when a filter needs it", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: /^Late\s*10$/ }).click()
+  await card(page, /^10\s*late$/).click()
+  await expect(page.getByText("WRD-128")).toBeVisible()
+})
+
+test("show fewer goes back to the top of its section", async ({ page }) => {
+  await page.goto("/?data=5x")
+  await page.getByRole("button", { name: "Show all 50" }).first().click()
+  await page.getByRole("button", { name: "Show fewer" }).click()
+  await expect(
+    page.getByRole("button", { name: /^Late\s*50$/ })
+  ).toBeInViewport()
+})
+
+test("removing a filter keeps keyboard focus in the page", async ({ page }) => {
+  await page.goto("/?person=PS")
+  await page.getByRole("button", { name: "Clear all" }).press("Enter")
+  await expect(page.locator("#content")).toBeFocused()
 })
 
 test("later and done work is one click away", async ({ page }) => {

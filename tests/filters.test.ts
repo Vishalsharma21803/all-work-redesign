@@ -7,11 +7,15 @@ import {
   parseFilters,
   type Filters,
 } from "../src/lib/filters.ts"
-import { groupWork, type Item } from "../src/lib/work.ts"
+import type { WorkData } from "../src/lib/load.ts"
+import { groupWork } from "../src/lib/work.ts"
 
-const { today, items } = JSON.parse(
-  readFileSync(new URL("../data/work-items.json", import.meta.url), "utf8")
-) as { today: string; items: Item[] }
+const read = (name: string) =>
+  JSON.parse(
+    readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8")
+  )
+const data: WorkData = { ...read("work-items"), ...read("people-and-clients") }
+const { today, items } = data
 
 const count = (filters: Filters) =>
   items.filter(
@@ -53,12 +57,24 @@ test("stuck view splits by who has to move", () => {
 })
 
 test("a half-typed search keeps its space", () => {
-  assert.equal(parseFilters("?q=oats+").q, "oats ")
+  assert.equal(parseFilters("?q=oats+", data).q, "oats ")
   assert.equal(count({ q: "oats " }), 7)
 })
 
 test("the URL is read safely", () => {
-  assert.deepEqual(parseFilters("?client=Halo+Jewellers&q=&other=1"), {
+  assert.deepEqual(parseFilters("?client=Halo+Jewellers&q=&other=1", data), {
     client: "Halo Jewellers",
   })
+})
+
+test("values the data does not know are ignored", () => {
+  for (const search of [
+    "?view=foo",
+    "?view=constructor",
+    "?status=constructor",
+    "?client=Nope",
+    "?person=ZZ",
+  ]) {
+    assert.deepEqual(parseFilters(search, data), {}, search)
+  }
 })

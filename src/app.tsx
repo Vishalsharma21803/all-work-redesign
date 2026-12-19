@@ -6,8 +6,15 @@ import { FilterBar } from "./components/filter-bar"
 import { JobSection } from "./components/job-section"
 import { Shell } from "./components/shell"
 import { LoadFailed, Loading, NoMatch, NoWork } from "./components/states"
-import { matchesFilters, matchesView, NO_FILTERS, useUrl } from "./lib/filters"
+import {
+  matchesFilters,
+  matchesView,
+  NO_FILTERS,
+  parseFilters,
+  useUrl,
+} from "./lib/filters"
 import { loadWork, type WorkData } from "./lib/load"
+import { focusContent } from "./lib/focus"
 import { groupWork, multiply } from "./lib/work"
 
 export function App() {
@@ -27,7 +34,7 @@ export function App() {
 
   if (data && data !== "failed") return <AllWork data={data} />
   return (
-    <Shell>
+    <Shell controls={<div className="h-12 max-lg:w-full lg:h-9" />}>
       {data === "failed" ? (
         <LoadFailed
           onRetry={() => {
@@ -43,7 +50,8 @@ export function App() {
 }
 
 function AllWork({ data: loaded }: { data: WorkData }) {
-  const { search, filters, set } = useUrl()
+  const { search, set } = useUrl()
+  const filters = useMemo(() => parseFilters(search, loaded), [search, loaded])
   const requested = new URLSearchParams(search).get("data")
   const amount = AMOUNTS.find((a) => a === requested) ?? "normal"
 
@@ -73,6 +81,11 @@ function AllWork({ data: loaded }: { data: WorkData }) {
   )
   const shown = groups.reduce((sum, group) => sum + group.items.length, 0)
   const filtering = Object.keys(filters).length > 0
+
+  const clearFilters = () => {
+    set(NO_FILTERS)
+    focusContent()
+  }
 
   const controls = (
     <DataSwitch
@@ -108,10 +121,12 @@ function AllWork({ data: loaded }: { data: WorkData }) {
           set={set}
         />
         <FilterBar data={data} filters={filters} set={set} />
-        {shown === 0 && <NoMatch onClear={() => set(NO_FILTERS)} />}
+        {shown === 0 && <NoMatch onClear={clearFilters} />}
         {groups.map((group) => (
           <JobSection
-            key={group.id}
+            // A new filter starts fresh, so a section closed earlier cannot
+            // hide its matches.
+            key={`${group.id} ${JSON.stringify(filters)}`}
             group={group}
             today={today}
             people={people}
