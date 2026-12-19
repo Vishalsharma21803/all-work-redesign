@@ -128,3 +128,10 @@ export function groupWork(
         }))
   return groups.filter((group) => group.items.length > 0)
 }
+
+/** Values with how often they occur, most common first. */
+export function countBy(values: string[]): [string, number][] {
+  const counts = new Map<string, number>()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1])
+}

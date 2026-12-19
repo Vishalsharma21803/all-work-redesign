@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { AnswerCards } from "./components/answer-cards"
 import { ClientNav } from "./components/client-nav"
 import { FilterBar } from "./components/filter-bar"
 import { JobSection } from "./components/job-section"
@@ -43,6 +44,13 @@ function AllWork({ data }: { data: WorkData }) {
       sidebar={<ClientNav data={data} filters={filters} set={set} />}
     >
       <div className="grid gap-4">
+        <AnswerCards
+          items={matching}
+          today={today}
+          people={people}
+          filters={filters}
+          set={set}
+        />
         <FilterBar data={data} filters={filters} set={set} />
         {shown.length === 0 && (
           <div className="grid justify-items-center gap-4 rounded-xl border bg-card px-4 py-16 text-center">
